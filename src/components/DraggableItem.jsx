@@ -1,0 +1,79 @@
+import { useRef } from 'react'
+
+function DraggableItem({
+  item,
+  position,
+  onDragEnd,
+  registerNode,
+  children,
+  isActive,
+}) {
+  const dragStateRef = useRef({
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+  })
+
+  const handlePointerDown = (event) => {
+    dragStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: position.x,
+      originY: position.y,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const handlePointerMove = (event) => {
+    if (dragStateRef.current.pointerId !== event.pointerId) {
+      return
+    }
+
+    const dragContainer = event.currentTarget.offsetParent
+    if (!dragContainer) {
+      return
+    }
+
+    const bounds = dragContainer.getBoundingClientRect()
+    const diffX = event.clientX - dragStateRef.current.startX
+    const diffY = event.clientY - dragStateRef.current.startY
+
+    const nextX = dragStateRef.current.originX + (diffX / bounds.width) * 100
+    const nextY = dragStateRef.current.originY + (diffY / bounds.height) * 100
+
+    onDragEnd(item.id, {
+      x: Math.min(92, Math.max(8, nextX)),
+      y: Math.min(84, Math.max(14, nextY)),
+    })
+  }
+
+  const handlePointerUp = (event) => {
+    if (dragStateRef.current.pointerId !== event.pointerId) {
+      return
+    }
+
+    event.currentTarget.releasePointerCapture(event.pointerId)
+    dragStateRef.current.pointerId = null
+    onDragEnd(item.id, null, true)
+  }
+
+  return (
+    <div
+      ref={(node) => registerNode(item.id, node)}
+      className={`scene-item draggable-item ${isActive ? 'is-active' : ''}`}
+      style={{ left: `${position.x}%`, top: `${position.y}%` }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      data-item-id={item.id}
+    >
+      {children}
+    </div>
+  )
+}
+
+export default DraggableItem
