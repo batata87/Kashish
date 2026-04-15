@@ -28,6 +28,7 @@ function HomeScene({ character, onBack }) {
   }
 
   const handleItemPointerDown = (event, item) => {
+    event.preventDefault()
     dragRef.current = { pointerId: event.pointerId, itemId: item.id }
     setActiveClone({
       id: item.id,
@@ -47,7 +48,9 @@ function HomeScene({ character, onBack }) {
   const handleItemPointerUp = (event) => {
     if (dragRef.current.pointerId !== event.pointerId || !activeClone) return
 
-    event.currentTarget.releasePointerCapture(event.pointerId)
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
     dragRef.current = { pointerId: null, itemId: null }
 
     const matchedTargetId = isWithinProximity(activeClone.position, config.centerTarget)

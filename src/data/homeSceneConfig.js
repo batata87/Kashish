@@ -12,7 +12,7 @@ export const homeSceneConfig = {
   centerTarget: {
     id: 'home-center',
     position: { x: 54, y: 69 },
-    radius: 14,
+    radius: 17,
   },
   objects: [
     {

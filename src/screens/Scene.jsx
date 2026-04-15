@@ -3,9 +3,15 @@ import DraggableItem from '../components/DraggableItem'
 import DropZone from '../components/DropZone'
 import { scenes } from '../data/scenes'
 
-const SNAP_DISTANCE = 17
+const DESKTOP_SNAP_DISTANCE = 17
+const MOBILE_SNAP_DISTANCE = 22
 
 function SceneScreen({ character, location, onBack }) {
+  const snapDistance =
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+      ? MOBILE_SNAP_DISTANCE
+      : DESKTOP_SNAP_DISTANCE
+
   const scene = scenes[location.id]
 
   const [positions, setPositions] = useState(() =>
@@ -73,7 +79,7 @@ function SceneScreen({ character, location, onBack }) {
     setPositions((current) => ({ ...current, [itemId]: position }))
 
     const closestTarget = findClosestTarget(itemId, position)
-    if (closestTarget && closestTarget.distance <= SNAP_DISTANCE + 3) {
+    if (closestTarget && closestTarget.distance <= snapDistance + 4) {
       setHoverTargetId(closestTarget.id)
     } else {
       setHoverTargetId(null)
@@ -88,7 +94,7 @@ function SceneScreen({ character, location, onBack }) {
     const closestTarget = findClosestTarget(itemId, draggedPosition)
     if (!closestTarget) return
 
-    if (closestTarget.distance <= SNAP_DISTANCE) {
+    if (closestTarget.distance <= snapDistance) {
       setPositions((current) => ({
         ...current,
         [itemId]: {

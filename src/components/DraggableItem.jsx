@@ -20,6 +20,7 @@ function DraggableItem({
   })
 
   const handlePointerDown = (event) => {
+    event.preventDefault()
     dragStateRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -59,7 +60,9 @@ function DraggableItem({
       return
     }
 
-    event.currentTarget.releasePointerCapture(event.pointerId)
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
     dragStateRef.current.pointerId = null
     onDragStateChange(item.id, false)
     onDragRelease(item.id)
