@@ -1,169 +1,82 @@
+import homeBackground from '../assets/images/backgrounds/home.png'
+import kashishBackground from '../assets/images/backgrounds/kashish_background.png'
+import supermarketBackground from '../assets/images/backgrounds/supermarket.png'
+import parkBackground from '../assets/images/backgrounds/park.png'
+
 export const scenes = {
   home: {
-    background:
-      'linear-gradient(180deg, #f8ebd7 0%, #f2d3bb 48%, #e9b38d 100%)',
-    ambience: 'סלון נעים, ריח של תה באוויר.',
-    items: [
+    backgroundImage: homeBackground,
+    draggables: [],
+    dropTargets: [
       {
-        id: 'kettle',
-        label: 'קומקום',
-        emoji: '🫖',
-        position: { x: 18, y: 64 },
-        draggable: true,
-      },
-      {
-        id: 'cup',
+        id: 'home-cup',
         label: 'כוס',
-        emoji: '☕',
-        position: { x: 54, y: 66 },
-        dropTarget: true,
+        position: { x: 52, y: 72 },
+        snapPosition: { x: 49, y: 70 },
       },
       {
-        id: 'pillow',
-        label: 'כרית',
-        emoji: '🛋️',
-        position: { x: 30, y: 45 },
-        draggable: true,
-      },
-      {
-        id: 'tv',
-        label: 'טלוויזיה',
-        emoji: '📺',
-        position: { x: 70, y: 34 },
-        dropTarget: true,
-      },
-      {
-        id: 'remote',
-        label: 'שלט',
-        emoji: '🕹️',
-        position: { x: 14, y: 37 },
-        draggable: true,
+        id: 'home-table',
+        label: 'שולחן קפה',
+        position: { x: 57, y: 66 },
+        snapPosition: { x: 58, y: 62 },
       },
     ],
   },
   'senior-center': {
-    background:
-      'linear-gradient(180deg, #f4efd9 0%, #e9dfb8 42%, #d4c48a 100%)',
-    ambience: 'שולחן קלפים, עציץ וקפה של צהריים.',
-    items: [
+    backgroundImage: kashishBackground,
+    draggables: [],
+    dropTargets: [
       {
-        id: 'cards',
-        label: 'קלפים',
-        emoji: '🃏',
-        position: { x: 16, y: 58 },
-        draggable: true,
-      },
-      {
-        id: 'table',
+        id: 'center-table',
         label: 'שולחן',
-        emoji: '🪑',
-        position: { x: 48, y: 54 },
-        dropTarget: true,
-      },
-      {
-        id: 'funnel',
-        label: 'משפך',
-        emoji: '🚿',
-        position: { x: 70, y: 64 },
-        draggable: true,
-      },
-      {
-        id: 'plant',
-        label: 'עציץ',
-        emoji: '🪴',
-        position: { x: 80, y: 36 },
-        dropTarget: true,
-      },
-      {
-        id: 'center-kettle',
-        label: 'קומקום',
-        emoji: '🫖',
-        position: { x: 30, y: 32 },
-        draggable: true,
+        position: { x: 57, y: 62 },
+        snapPosition: { x: 55, y: 60 },
       },
       {
         id: 'center-cup',
         label: 'כוס',
-        emoji: '🍵',
-        position: { x: 58, y: 30 },
-        dropTarget: true,
+        position: { x: 52, y: 61 },
+        snapPosition: { x: 50, y: 60 },
+      },
+      {
+        id: 'center-corner',
+        label: 'פינה',
+        position: { x: 80, y: 36 },
+        snapPosition: { x: 81, y: 37 },
       },
     ],
   },
   supermarket: {
-    background:
-      'linear-gradient(180deg, #e2f4ff 0%, #bde4f8 38%, #98d3ef 100%)',
-    ambience: 'מעברים צבעוניים ועגלה שמחכה להתמלא.',
-    items: [
+    backgroundImage: supermarketBackground,
+    draggables: [],
+    dropTargets: [
       {
-        id: 'banana',
-        label: 'בננה',
-        emoji: '🍌',
-        position: { x: 12, y: 62 },
-        draggable: true,
-      },
-      {
-        id: 'milk',
-        label: 'חלב',
-        emoji: '🥛',
-        position: { x: 20, y: 44 },
-        draggable: true,
-      },
-      {
-        id: 'cheese',
-        label: 'גבינה',
-        emoji: '🧀',
-        position: { x: 30, y: 71 },
-        draggable: true,
-      },
-      {
-        id: 'cart',
+        id: 'market-cart',
         label: 'עגלה',
-        emoji: '🛒',
-        position: { x: 56, y: 58 },
-        dropTarget: true,
+        position: { x: 39, y: 66 },
+        snapPosition: { x: 39, y: 64 },
+        width: 16,
+        height: 20,
       },
       {
-        id: 'register',
+        id: 'market-checkout',
         label: 'קופה',
-        emoji: '💳',
-        position: { x: 82, y: 38 },
-        dropTarget: true,
+        position: { x: 78, y: 53 },
+        snapPosition: { x: 77, y: 55 },
+        width: 15,
+        height: 18,
       },
     ],
   },
   park: {
-    background:
-      'linear-gradient(180deg, #dff8cf 0%, #b8ee9b 42%, #95d56f 100%)',
-    ambience: 'רוח קלה, ילד משחק, ונדנדה זזה.',
-    items: [
+    backgroundImage: parkBackground,
+    draggables: [],
+    dropTargets: [
       {
-        id: 'ball',
-        label: 'כדור',
-        emoji: '⚽',
-        position: { x: 20, y: 70 },
-        draggable: true,
-      },
-      {
-        id: 'kid',
-        label: 'ילד',
-        emoji: '🧒',
-        position: { x: 58, y: 62 },
-        dropTarget: true,
-      },
-      {
-        id: 'swing',
-        label: 'נדנדה',
-        emoji: '🛝',
-        position: { x: 78, y: 40 },
-        dropTarget: true,
-      },
-      {
-        id: 'kite',
-        label: 'עפיפון',
-        emoji: '🪁',
-        position: { x: 30, y: 28 },
-        draggable: true,
+        id: 'park-play-area',
+        label: 'אזור משחק',
+        position: { x: 68, y: 59 },
+        snapPosition: { x: 66, y: 59 },
       },
     ],
   },

@@ -1,5 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap');
+
 :root {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Nunito', 'Fredoka', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.35;
   font-weight: 400;
   color: #1f2937;

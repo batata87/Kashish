@@ -3,10 +3,13 @@ import { useRef } from 'react'
 function DraggableItem({
   item,
   position,
-  onDragEnd,
+  onDragMove,
+  onDragRelease,
+  onDragStateChange,
   registerNode,
   children,
   isActive,
+  isDragging,
 }) {
   const dragStateRef = useRef({
     pointerId: null,
@@ -25,6 +28,7 @@ function DraggableItem({
       originY: position.y,
     }
     event.currentTarget.setPointerCapture(event.pointerId)
+    onDragStateChange(item.id, true)
   }
 
   const handlePointerMove = (event) => {
@@ -44,7 +48,7 @@ function DraggableItem({
     const nextX = dragStateRef.current.originX + (diffX / bounds.width) * 100
     const nextY = dragStateRef.current.originY + (diffY / bounds.height) * 100
 
-    onDragEnd(item.id, {
+    onDragMove(item.id, {
       x: Math.min(92, Math.max(8, nextX)),
       y: Math.min(84, Math.max(14, nextY)),
     })
@@ -57,14 +61,18 @@ function DraggableItem({
 
     event.currentTarget.releasePointerCapture(event.pointerId)
     dragStateRef.current.pointerId = null
-    onDragEnd(item.id, null, true)
+    onDragStateChange(item.id, false)
+    onDragRelease(item.id)
   }
 
   return (
     <div
       ref={(node) => registerNode(item.id, node)}
-      className={`scene-item draggable-item ${isActive ? 'is-active' : ''}`}
+      className={`scene-item draggable-item ${isActive ? 'is-active' : ''} ${isDragging ? 'is-dragging' : ''}`}
       style={{ left: `${position.x}%`, top: `${position.y}%` }}
+      title={item.label}
+      aria-label={item.label}
+      data-label={item.label}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

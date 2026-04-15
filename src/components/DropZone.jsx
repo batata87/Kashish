@@ -1,4 +1,4 @@
-function DropZone({ item, isActive, registerNode, children }) {
+function DropZone({ item, isActive, registerNode }) {
   return (
     <div
       ref={(node) => registerNode(item.id, node)}
@@ -6,11 +6,12 @@ function DropZone({ item, isActive, registerNode, children }) {
       style={{
         left: `${item.position.x}%`,
         top: `${item.position.y}%`,
+        width: `${item.width ?? 16}%`,
+        height: `${item.height ?? 16}%`,
       }}
       data-item-id={item.id}
-    >
-      {children}
-    </div>
+      aria-hidden="true"
+    />
   )
 }
 

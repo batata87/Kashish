@@ -1,35 +1,60 @@
+import mapImage from '../assets/images/map/map.png'
+
 function MapScreen({ selectedCharacter, locations, onSelectLocation, onBack }) {
+  const interactiveLocations = locations.map((location) => ({
+    ...location,
+    onClick: () => onSelectLocation(location.id),
+  }))
+
   return (
     <section className="screen map-screen">
-      <header className="screen-top-bar">
+      <header className="map-top-bar">
         <button className="secondary-btn" onClick={onBack}>
-          החלפת דמות
+          חזרה
         </button>
-        <div className="selected-pill">
-          <img src={selectedCharacter.image} alt={selectedCharacter.name} />
-          <span>{selectedCharacter.name}</span>
-        </div>
       </header>
 
-      <div className="map-board">
-        <div className="map-path map-path-1" />
-        <div className="map-path map-path-2" />
-        <div className="map-path map-path-3" />
+      <div
+        className="map-board"
+        style={{ backgroundImage: `url(${mapImage})` }}
+      >
+        <div className="map-hotspot-layer">
+          {interactiveLocations.map((location) => (
+            <button
+              key={`${location.id}-hotspot`}
+              className="map-hotspot"
+              style={{
+                left: `${location.hotspot.x}%`,
+                top: `${location.hotspot.y}%`,
+                width: `${location.hotspot.width}%`,
+                height: `${location.hotspot.height}%`,
+              }}
+              aria-label={`כניסה ל${location.name}`}
+              onClick={location.onClick}
+            />
+          ))}
+        </div>
 
-        {locations.map((location) => (
-          <button
-            key={location.id}
-            className="map-location"
-            style={{
-              left: `${location.mapPosition.x}%`,
-              top: `${location.mapPosition.y}%`,
-            }}
-            onClick={() => onSelectLocation(location.id)}
-          >
-            <span className="location-emoji">{location.icon}</span>
-            <span>{location.name}</span>
-          </button>
-        ))}
+        <div className="map-label-layer">
+          {interactiveLocations.map((location) => (
+            <button
+              key={`${location.id}-label`}
+              className="map-location-pill"
+              style={{
+                left: `${location.labelPosition.x}%`,
+                top: `${location.labelPosition.y}%`,
+              }}
+              onClick={location.onClick}
+              aria-label={`כניסה ל${location.name}`}
+            >
+              {location.label}
+            </button>
+          ))}
+        </div>
+
+        <figure className="map-character" aria-label={`הדמות ${selectedCharacter.name}`}>
+          <img src={selectedCharacter.image} alt={selectedCharacter.name} />
+        </figure>
       </div>
     </section>
   )

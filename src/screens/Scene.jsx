@@ -1,29 +1,23 @@
 import { useMemo, useState } from 'react'
-import Character from '../components/Character'
 import DraggableItem from '../components/DraggableItem'
 import DropZone from '../components/DropZone'
 import { scenes } from '../data/scenes'
 
 const SNAP_DISTANCE = 17
 
-function SceneScreen({ character, location, onBack, onExit }) {
+function SceneScreen({ character, location, onBack }) {
   const scene = scenes[location.id]
 
   const [positions, setPositions] = useState(() =>
     Object.fromEntries(
-      scene.items.map((item) => [item.id, { ...item.position }]),
+      scene.draggables.map((item) => [item.id, { ...item.position }]),
     ),
   )
   const [activeEffects, setActiveEffects] = useState({})
-  const dropTargets = useMemo(
-    () => scene.items.filter((item) => item.dropTarget),
-    [scene.items],
-  )
-
-  const draggableItems = useMemo(
-    () => scene.items.filter((item) => item.draggable),
-    [scene.items],
-  )
+  const [draggingItemId, setDraggingItemId] = useState(null)
+  const [hoverTargetId, setHoverTargetId] = useState(null)
+  const dropTargets = useMemo(() => scene.dropTargets, [scene.dropTargets])
+  const draggableItems = useMemo(() => scene.draggables, [scene.draggables])
 
   const registerNode = (id, node) => {
     if (!node) return
@@ -54,58 +48,61 @@ function SceneScreen({ character, location, onBack, onExit }) {
     setEffectForItems([sourceId, targetId])
   }
 
-  const commitDrag = (itemId, position, didRelease = false) => {
-    if (position) {
-      setPositions((current) => ({ ...current, [itemId]: position }))
-      return
-    }
-
-    if (!didRelease) {
-      return
-    }
-
-    const draggedPosition = positions[itemId]
-    if (!draggedPosition) {
-      return
-    }
-
+  const findClosestTarget = (itemId, currentPosition) => {
+    const draggedItem = draggableItems.find((item) => item.id === itemId)
+    const allowedTargetIds = draggedItem?.snapTo ?? dropTargets.map((target) => target.id)
     let closestTarget = null
 
     dropTargets.forEach((target) => {
-      if (target.id === itemId) {
+      if (!allowedTargetIds.includes(target.id)) {
         return
       }
-
-      const targetPosition = positions[target.id]
-      if (!targetPosition) {
-        return
-      }
-
       const distance = Math.hypot(
-        draggedPosition.x - targetPosition.x,
-        draggedPosition.y - targetPosition.y,
+        currentPosition.x - target.position.x,
+        currentPosition.y - target.position.y,
       )
-
       if (!closestTarget || distance < closestTarget.distance) {
-        closestTarget = { id: target.id, distance, position: targetPosition }
+        closestTarget = { ...target, distance }
       }
     })
 
-    if (!closestTarget) {
-      return
+    return closestTarget
+  }
+
+  const handleDragMove = (itemId, position) => {
+    setPositions((current) => ({ ...current, [itemId]: position }))
+
+    const closestTarget = findClosestTarget(itemId, position)
+    if (closestTarget && closestTarget.distance <= SNAP_DISTANCE + 3) {
+      setHoverTargetId(closestTarget.id)
+    } else {
+      setHoverTargetId(null)
     }
+  }
+
+  const handleDragRelease = (itemId) => {
+    setHoverTargetId(null)
+    const draggedPosition = positions[itemId]
+    if (!draggedPosition) return
+
+    const closestTarget = findClosestTarget(itemId, draggedPosition)
+    if (!closestTarget) return
 
     if (closestTarget.distance <= SNAP_DISTANCE) {
       setPositions((current) => ({
         ...current,
         [itemId]: {
-          x: closestTarget.position.x - 3.5,
-          y: closestTarget.position.y - 4,
+          x: closestTarget.snapPosition?.x ?? closestTarget.position.x,
+          y: closestTarget.snapPosition?.y ?? closestTarget.position.y,
         },
       }))
     }
 
     triggerInteraction(itemId, closestTarget.id)
+  }
+
+  const handleDragStateChange = (itemId, isDragging) => {
+    setDraggingItemId(isDragging ? itemId : null)
   }
 
   return (
@@ -115,24 +112,23 @@ function SceneScreen({ character, location, onBack, onExit }) {
           חזרה למפה
         </button>
         <h2>{location.name}</h2>
-        <button className="secondary-btn" onClick={onExit}>
-          איפוס סצנה
-        </button>
+        <div className="selected-pill">
+          <img src={character.image} alt={character.name} />
+          <span>{character.name}</span>
+        </div>
       </header>
 
-      <p className="scene-ambience">{scene.ambience}</p>
-
-      <div className="scene-stage" style={{ background: scene.background }}>
+      <div
+        className="scene-stage"
+        style={{ backgroundImage: `url(${scene.backgroundImage})` }}
+      >
         {dropTargets.map((item) => (
           <DropZone
             key={item.id}
             item={item}
             registerNode={registerNode}
-            isActive={Boolean(activeEffects[item.id])}
-          >
-            <span className="scene-emoji">{item.emoji}</span>
-            <span>{item.label}</span>
-          </DropZone>
+            isActive={Boolean(activeEffects[item.id]) || hoverTargetId === item.id}
+          />
         ))}
 
         {draggableItems.map((item) => (
@@ -140,16 +136,23 @@ function SceneScreen({ character, location, onBack, onExit }) {
             key={item.id}
             item={item}
             position={positions[item.id]}
-            onDragEnd={commitDrag}
+            onDragMove={handleDragMove}
+            onDragRelease={handleDragRelease}
+            onDragStateChange={handleDragStateChange}
             registerNode={registerNode}
             isActive={Boolean(activeEffects[item.id])}
+            isDragging={draggingItemId === item.id}
           >
-            <span className="scene-emoji">{item.emoji}</span>
-            <span>{item.label}</span>
+            {item.image && (
+              <img
+                className={`scene-item-image ${item.size ?? 'medium'}`}
+                src={item.image}
+                alt={item.label}
+                draggable={false}
+              />
+            )}
           </DraggableItem>
         ))}
-
-        <Character character={character} />
       </div>
     </section>
   )
